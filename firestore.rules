@@ -1,0 +1,145 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HARDENED PRIMITIVES ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidLocationMode(val) {
+      return val is string && (val == 'GYM' || val == 'HOME');
+    }
+
+    function isValidServerTime(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // --- ENTITY VALIDATION BLUEPRINTS ---
+    function isValidUserPreferences(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId == request.auth.uid &&
+             isValidLocationMode(data.defaultLocation) &&
+             data.completedSessionsCount is int && data.completedSessionsCount >= 0 && data.completedSessionsCount <= 100000 &&
+             (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 80)) &&
+             isValidServerTime(data.createdAt) &&
+             isValidServerTime(data.updatedAt);
+    }
+
+    function isValidExerciseProgress(data, userId, exerciseId) {
+      return data.userId is string && data.userId == userId && data.userId == request.auth.uid &&
+             data.exerciseId is string && data.exerciseId == exerciseId && data.exerciseId.size() >= 1 && data.exerciseId.size() <= 64 &&
+             data.workoutId is string && data.workoutId.size() >= 1 && data.workoutId.size() <= 32 &&
+             isValidLocationMode(data.locationMode) &&
+             data.lastWeightKg is number && data.lastWeightKg >= 0 && data.lastWeightKg <= 1000 &&
+             data.lastReps is int && data.lastReps >= 0 && data.lastReps <= 200 &&
+             data.completedSets is int && data.completedSets >= 0 && data.completedSets <= 20 &&
+             data.readyToProgress is bool &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 300)) &&
+             isValidServerTime(data.createdAt) &&
+             isValidServerTime(data.updatedAt);
+    }
+
+    function isValidWorkoutSession(data, userId) {
+      return data.userId is string && data.userId == userId && data.userId == request.auth.uid &&
+             data.workoutId is string && data.workoutId.size() >= 1 && data.workoutId.size() <= 32 &&
+             data.workoutTitle is string && data.workoutTitle.size() >= 1 && data.workoutTitle.size() <= 100 &&
+             isValidLocationMode(data.locationMode) &&
+             data.dateKey is string && data.dateKey.size() == 10 && data.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+             data.durationMinutes is int && data.durationMinutes >= 0 && data.durationMinutes <= 360 &&
+             data.setsCompleted is int && data.setsCompleted >= 0 && data.setsCompleted <= 200 &&
+             data.totalVolumeKg is number && data.totalVolumeKg >= 0 && data.totalVolumeKg <= 500000 &&
+             data.heavyLegsFelt is bool &&
+             data.activationDone is bool &&
+             data.lymphaticCooldownDone is bool &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 400)) &&
+             isValidServerTime(data.createdAt) &&
+             isValidServerTime(data.updatedAt);
+    }
+
+    // --- COLLECTIONS ---
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'defaultLocation', 'completedSessionsCount', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'defaultLocation', 'displayName', 'completedSessionsCount', 'createdAt', 'updatedAt']) &&
+                       isValidUserPreferences(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserPreferences(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['defaultLocation', 'displayName', 'completedSessionsCount', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /exerciseProgress/{exerciseId} {
+        allow get: if isOwner(userId) && isValidId(exerciseId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(exerciseId) &&
+                         incoming().keys().hasAll(['userId', 'exerciseId', 'workoutId', 'locationMode', 'lastWeightKg', 'lastReps', 'completedSets', 'readyToProgress', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'exerciseId', 'workoutId', 'locationMode', 'lastWeightKg', 'lastReps', 'completedSets', 'readyToProgress', 'notes', 'createdAt', 'updatedAt']) &&
+                         isValidExerciseProgress(incoming(), userId, exerciseId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(exerciseId) &&
+                         isValidExerciseProgress(incoming(), userId, exerciseId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().exerciseId == existing().exerciseId &&
+                         incoming().workoutId == existing().workoutId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['locationMode', 'lastWeightKg', 'lastReps', 'completedSets', 'readyToProgress', 'notes', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(exerciseId);
+      }
+
+      match /workoutSessions/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(sessionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(sessionId) &&
+                         incoming().keys().hasAll(['userId', 'workoutId', 'workoutTitle', 'locationMode', 'dateKey', 'durationMinutes', 'setsCompleted', 'totalVolumeKg', 'heavyLegsFelt', 'activationDone', 'lymphaticCooldownDone', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'workoutId', 'workoutTitle', 'locationMode', 'dateKey', 'durationMinutes', 'setsCompleted', 'totalVolumeKg', 'heavyLegsFelt', 'activationDone', 'lymphaticCooldownDone', 'notes', 'createdAt', 'updatedAt']) &&
+                         isValidWorkoutSession(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(sessionId) &&
+                         isValidWorkoutSession(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().workoutId == existing().workoutId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['heavyLegsFelt', 'lymphaticCooldownDone', 'notes', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(sessionId);
+      }
+    }
+  }
+}

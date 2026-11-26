@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#7A1C3C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Vetor Fit — Protocolo de Glúteos & Baixo Impacto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --wine: #7A1C3C;
+      --wine-dark: #4E1027;
+      --wine-soft: #F9E5EC;
+      --sage: #286B5E;
+      --sage-soft: #DFEFEA;
+      --sage-ink: #0A332B;
+      --peak: #B5621E;
+      --peak-soft: #FDF0E2;
+      --peak-ink: #421F04;
+      --bg: #FBF8F6;
+      --surface: #FFFFFF;
+      --surface-low: #F8F3F5;
+      --ink: #211419;
+      --ink-muted: #5D4B52;
+      --border: #ECE1E5;
+      --radius: 18px;
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      padding-bottom: calc(82px + env(safe-area-inset-bottom));
+    }
+
+    .app-shell {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px 18px 24px;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--wine);
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      color: var(--ink);
+    }
+
+    h1 { font-size: 28px; line-height: 1.2; }
+    h2 { font-size: 22px; line-height: 1.25; }
+    h3 { font-size: 17px; font-family: var(--font-body); font-weight: 700; }
+
+    p { margin: 0; }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .badge-sage {
+      background: var(--sage-soft);
+      color: var(--sage-ink);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 12px;
+      white-space: nowrap;
+    }
+
+    /* Segmented Gym / Home toggle */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 16px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 11px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      min-height: 44px;
+      transition: all 0.18s ease;
+    }
+
+    .segmented button.active {
+      background: var(--wine);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(122, 28, 60, 0.22);
+    }
+
+    .segmented button.active.home-active {
+      background: var(--sage);
+      box-shadow: 0 2px 8px rgba(40, 107, 94, 0.22);
+    }
+
+    /* 7-day strip */
+    .day-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 16px;
+      scrollbar-width: none;
+    }
+    .day-strip::-webkit-scrollbar { display: none; }
+
+    .day-pill {
+      flex: 0 0 68px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-family: var(--font-body);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .day-pill.lower-day {
+      background: rgba(249, 229, 236, 0.55);
+    }
+
+    .day-pill.selected {
+      background: var(--wine);
+      border-color: var(--wine);
+      color: #fff;
+    }
+
+    .day-pill .day-short {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      opacity: 0.78;
+    }
+
+    .day-pill .day-code {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .day-pill .day-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: transparent;
+    }
+    .day-pill.done .day-dot { background: var(--sage); }
+    .day-pill.selected.done .day-dot { background: #fff; }
+
+    /* Hero Card */
+    .hero-card {
+      background: linear-gradient(135deg, var(--wine) 0%, var(--wine-dark) 100%);
+      color: #fff;
+      border-radius: 22px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 24px rgba(84, 16, 40, 0.18);
+    }
+
+    .hero-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hero-chip {
+      background: rgba(255, 255, 255, 0.18);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 10px;
+    }
+
+    .hero-card h2 {
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .hero-card p {
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    .btn-white {
+      width: 100%;
+      background: #fff;
+      color: var(--wine-dark);
+      border: none;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 48px;
+    }
+
+    .btn-primary {
+      background: var(--wine);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 46px;
+    }
+
+    .btn-tonal {
+      background: var(--wine-soft);
+      color: var(--wine);
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card.completed-card {
+      border: 1.5px solid var(--sage);
+    }
+
+    .activation-card {
+      background: rgba(223, 239, 234, 0.72);
+      border: 1px solid rgba(40, 107, 94, 0.25);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .activation-card.clickable { cursor: pointer; }
+
+    .peak-box {
+      background: var(--peak-soft);
+      border: 1px solid rgba(181, 98, 30, 0.25);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin: 10px 0;
+    }
+
+    .peak-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--peak);
+      letter-spacing: 0.04em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .peak-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--peak-ink);
+      margin-top: 4px;
+    }
+
+    .peak-text {
+      font-size: 13px;
+      color: var(--peak-ink);
+      margin-top: 3px;
+    }
+
+    .mono-meta {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--wine);
+      font-weight: 600;
+    }
+
+    .equip-pill {
+      display: inline-block;
+      background: var(--sage-soft);
+      color: var(--sage-ink);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 10px;
+      margin: 6px 0;
+    }
+
+    .ex-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .mode-chip {
+      border: none;
+      background: var(--surface-low);
+      color: var(--ink-muted);
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      min-height: 36px;
+    }
+
+    .mode-chip.home {
+      background: var(--sage-soft);
+      color: var(--sage-ink);
+    }
+
+    .set-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .set-btn {
+      min-height: 46px;
+      border-radius: 12px;
+      border: 1px solid #D8C7CE;
+      background: var(--surface-low);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .set-btn.done {
+      background: var(--wine);
+      border-color: var(--wine);
+      color: #fff;
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .pacer-box {
+      margin-top: 8px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .pacer-box.is-peak {
+      background: var(--wine);
+      color: #fff;
+    }
+
+    .pacer-sec {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .progress-banner {
+      background: var(--sage-soft);
+      color: var(--sage-ink);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    /* Sticky Rest Timer */
+    .rest-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(68px + env(safe-area-inset-bottom));
+      z-index: 40;
+      padding: 0 12px;
+      pointer-events: none;
+    }
+
+    .rest-bar-inner {
+      max-width: 656px;
+      margin: 0 auto;
+      background: var(--wine);
+      color: #fff;
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(57, 9, 26, 0.35);
+      pointer-events: auto;
+    }
+
+    .rest-time {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .rest-bar button {
+      border: 1px solid rgba(255,255,255,0.35);
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+
+    .bottom-nav button {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 4px;
+      cursor: pointer;
+      min-height: 48px;
+      border-radius: 12px;
+    }
+
+    .bottom-nav button.active {
+      color: var(--wine);
+      background: var(--wine-soft);
+      font-weight: 700;
+    }
+
+    /* Filter chips & Search */
+    .search-input {
+      width: 100%;
+      padding: 13px 15px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      background: var(--surface);
+      margin-bottom: 12px;
+    }
+
+    .chips-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .chips-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 38px;
+    }
+    .chip.active {
+      background: var(--wine);
+      border-color: var(--wine);
+      color: #fff;
+    }
+
+    /* KPI row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 10px;
+      text-align: center;
+    }
+
+    .kpi-val {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--wine);
+    }
+
+    .kpi-lbl {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 12, 17, 0.62);
+      z-index: 60;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; padding: 20px; }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 640px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 24px 24px 0 0;
+      padding: 18px 20px calc(24px + env(safe-area-inset-bottom));
+    }
+
+    @media (min-width: 640px) {
+      .modal-sheet { border-radius: 24px; }
+    }
+
+    .video-frame-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #140D10;
+      border-radius: 16px;
+      overflow: hidden;
+      margin: 12px 0 8px;
+    }
+
+    .video-frame-wrap.short {
+      aspect-ratio: 9 / 12;
+      max-height: 460px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .video-frame-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .field-group { margin-bottom: 12px; }
+    .field-group label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
+    }
+    .field-group input, .field-group textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid #D8C7CE;
+      border-radius: 12px;
+      font-family: var(--font-body);
+      font-size: 14px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--wine);
+      transition: width 0.25s ease;
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 80;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .muted { color: var(--ink-muted); font-size: 13.5px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell"></div>
+  <div id="restBarContainer"></div>
+  <div id="modalContainer"></div>
+  <div id="toastContainer"></div>
+
+  <nav class="bottom-nav" id="bottomNav">
+    <button data-tab="today" class="active"><span>🏋️</span><span>Ficha</span></button>
+    <button data-tab="videos"><span>▶️</span><span>Execução</span></button>
+    <button data-tab="progress"><span>📈</span><span>Progresso</span></button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'vetor_fit_free_html_v1';
+
+    const GUIDELINES = {
+      lipedema: 'Zero exercícios pliométricos, saltos ou corrida de impacto. O estímulo hipertrófico é gerado exclusivamente por tensão mecânica progressiva, cadência controlada (3 segundos na fase excêntrica) e pausas isométricas no pico de contração, evitando acidose metabólica extrema e edema nos membros inferiores.',
+      rest: 'Intervalo de descanso: 90s a 120s nos exercícios multiarticulares e 60s a 75s nos isoladores.',
+      progression: 'Anote suas cargas. Sempre que completar o limite superior de repetições (ex.: 10 reps) com execução limpa e respeitando o tempo no pico de contração em todas as séries, aumente o peso em 2% a 5% na semana seguinte.',
+      postWorkout: 'Evite finalizar os treinos de inferiores com exaustão metabólica extrema (falha concêntrica em todas as séries). Se sentir sensação de peso nas pernas, finalize com 10 minutos de caminhada plana leve ou bicicleta sem carga e priorize hidratação e elevação das pernas ao descansar em casa.'
+    };
+
+    const WEEKLY_PLAN = [
+      {
+        id: 'treino_a', dayIndex: 1, dayShort: 'SEG', dayFull: 'Segunda-feira', code: 'Treino A', shortCode: 'A',
+        title: 'Glúteos (Empuxo) + Posteriores',
+        subtitle: 'Empuxo Horizontal & Cadeia Posterior',
+        vector: 'Pico de contração em encurtamento máximo (extensão de quadril horizontal) e cadeia posterior.',
+        activation: 'Ativação Pré-Treino (4 min): 2 séries × 15 reps de Clamshell (ostra com miniband) + 15 reps de Ponte de Glúteo no solo sem carga, segurando 2 segundos no topo.',
+        isLower: true,
+        exercises: [
+          {
+            id: 'treino_a_ex1', workoutId: 'treino_a', order: 1,
+            name: 'Elevação Pélvica (Hip Thrust)', sets: 4, setsReps: '4 × 8–10', minReps: 8, maxReps: 10,
+            cadence: 'Pausa 2s', ecc: 2, peakSec: 2, conc: 1, restSec: 105, restRange: '90s – 120s',
+            gymCue: 'Barra ou máquina. Queixo no peito, costelas fechadas e descida em 2s.',
+            peakTitle: 'Topo da extensão (quadril alinhado)',
+            peakDetail: 'Quando o tronco e as coxas formam uma linha reta paralela ao solo (joelhos a 90°). Aperte os glúteos ao máximo por 2s sem hiperestender a lombar.',
+            videoId: 'qFxTNOiQIAU', isShort: false,
+            home: {
+              name: 'Elevação Pélvica no Sofá com Carga + Miniband',
+              equipment: 'Sofá/cama firme, mochila com peso ou halter + miniband opcional',
+              cue: 'Apoie as escápulas na borda do sofá, queixo no peito e costelas fechadas. Desça em 2–3s mantendo joelhos a 90° no topo.',
+              peak: 'Alinhe tronco e coxas paralelos ao chão e contraia os glúteos firmemente por 2s sem arquear a lombar.'
+            }
+          },
+          {
+            id: 'treino_a_ex2', workoutId: 'treino_a', order: 2,
+            name: 'Stiff com Barra ou Halteres', sets: 4, setsReps: '4 × 8–10', minReps: 8, maxReps: 10,
+            cadence: 'Cadência 3-0-1', ecc: 3, peakSec: 1, conc: 1, restSec: 105, restRange: '90s – 120s',
+            gymCue: 'Descida lenta em 3s, barra rente às pernas, joelhos semi-flexionados.',
+            peakTitle: 'Final da subida (quadril encaixado)',
+            peakDetail: 'Ao retornar à posição ereta, contraia glúteos e posteriores firmemente antes de iniciar a próxima descida (tensão máxima no alongamento ocorre no ponto mais baixo).',
+            videoId: 'd6B1gWaEtmA', isShort: false,
+            home: {
+              name: 'Stiff com Halteres, Galões ou Superband',
+              equipment: 'Halteres, garrafões com água ou elástico sob os pés',
+              cue: 'Desça em 3s empurrando o quadril para trás, mantendo a carga rente às coxas e coluna neutra com joelhos levemente flexionados.',
+              peak: 'Na subida, encaixe o quadril e aperte glúteos e posteriores firmemente antes da próxima descida.'
+            }
+          },
+          {
+            id: 'treino_a_ex3', workoutId: 'treino_a', order: 3,
+            name: 'Mesa Flexora', sets: 3, setsReps: '3 × 10–12', minReps: 10, maxReps: 12,
+            cadence: 'Pausa 1s', ecc: 3, peakSec: 1, conc: 1, restSec: 65, restRange: '60s – 75s',
+            gymCue: 'Quadril pressionado contra o banco durante toda a série.',
+            peakTitle: 'Flexão máxima dos joelhos',
+            peakDetail: 'Quando o rolo acolchoado chega próximo aos glúteos. Segure 1 segundo antes de controlar o retorno sem soltar o peso.',
+            videoId: 'aEcEA0_WZC8', isShort: false,
+            home: {
+              name: 'Flexão de Posteriores Deslizante (Toalha/Slider)',
+              equipment: 'Toalha ou meia em piso liso (ou bola suíça)',
+              cue: 'Em ponte de glúteo com os calcanhares na toalha, deslize estendendo as pernas em 3s e puxe de volta mantendo o quadril elevado.',
+              peak: 'Na flexão máxima dos joelhos (calcanhares perto dos glúteos), segure 1 segundo apertando posteriores.'
+            }
+          },
+          {
+            id: 'treino_a_ex4', workoutId: 'treino_a', order: 4,
+            name: 'Cadeira Abdutora (Inclinada)', sets: 3, setsReps: '3 × 12–15 + Drop-set', minReps: 12, maxReps: 15,
+            cadence: 'Pausa 1s + Drop', ecc: 2, peakSec: 1, conc: 1, restSec: 65, restRange: '60s – 75s',
+            gymCue: 'Tronco inclinado à frente segurando na estrutura; drop-set na última.',
+            peakTitle: 'Abertura lateral máxima',
+            peakDetail: 'No ponto mais afastado das pernas. Segure 1 segundo para maximizar o recrutamento das fibras superiores do glúteo máximo.',
+            videoId: 'ZKL57R3ozYk', isShort: false,
+            home: {
+              name: 'Abdução Sentada Inclinada com Miniband Forte',
+              equipment: 'Miniband forte acima dos joelhos + cadeira ou sofá',
+              cue: 'Sente na borda da cadeira, incline o tronco à frente e empurre os joelhos para fora. Na última série, faça 15 pulsos finais (drop-set).',
+              peak: 'No limite externo de abertura das pernas, segure 1 segundo sentindo as fibras superiores do glúteo.'
+            }
+          },
+          {
+            id: 'treino_a_ex5', workoutId: 'treino_a', order: 5,
+            name: 'Coice na Polia Baixa', sets: 3, setsReps: '3 × 12 por perna', minReps: 12, maxReps: 12,
+            cadence: 'Pausa 1s', ecc: 2, peakSec: 1, conc: 1, restSec: 65, restRange: '60s – 75s',
+            gymCue: 'Tronco levemente inclinado e travado; chute para trás e ligeiramente para fora.',
+            peakTitle: 'Extensão posterior máxima',
+            peakDetail: 'Assim que o calcanhar ultrapassa a linha do quadril e o glúteo endurece totalmente, antes que a lombar comece a arquear.',
+            videoId: '3bRutuNxN3Y', isShort: false,
+            home: {
+              name: 'Coice em 4 Apoios ou em Pé com Miniband/Caneleira',
+              equipment: 'Caneleira ou miniband nos tornozelos + apoio de parede/cadeira',
+              cue: 'Abdômen travado e lombar neutra; estenda a perna para trás e levemente em diagonal externa sem balançar o tronco.',
+              peak: 'Segure 1 segundo assim que o calcanhar ultrapassar a linha do quadril e o glúteo endurecer.'
+            }
+          }
+        ]
+      },
+      {
+        id: 'treino_b', dayIndex: 2, dayShort: 'TER', dayFull: 'Terça-feira', code: 'Treino B', shortCode: 'B',
+        title: 'Superiores (Costas/Ombros) + Core',
+        subtitle: 'Costas, Ombros, Bíceps & Core',
+        vector: 'Construção de linha estética superior (proporção) e repouso total dos membros inferiores.',
+        activation: 'Aquecimento rápido (3 min): 2×12 rotações de ombros e retração escapular sem carga.',
+        isLower: false,
+        exercises: [
+          {
+            id: 'treino_b_ex1', workoutId: 'treino_b', order: 1,
+            name: 'Puxada Frontal Aberta', sets: 3, setsReps: '3 × 10', minReps: 10, maxReps: 10,
+            cadence: 'Cadência 3-1-1', ecc: 3, peakSec: 1, conc: 1, restSec: 75, restRange: '60s – 90s',
+            gymCue: 'Peito aberto, puxar a barra em direção à clavícula levando os cotovelos para baixo.',
+            peakTitle: 'Depressão e fechamento escapular',
+            peakDetail: 'Quando a barra se aproxima do peito superior, segure 1s apertando o grande dorsal.',
+            videoId: null, isShort: false,
+            home: {
+              name: 'Puxada com Elástico Preso no Alto ou Pullover no Solo',
+              equipment: 'Elástico com âncora de porta ou halter/mochila no tapete',
+              cue: 'Ajoelhada com o elástico ancorado acima, puxe os cotovelos em direção às costelas mantendo ombros baixos.',
+              peak: 'Segure 1 segundo no ponto final com as escápulas encaixadas para baixo e para trás.'
+            }
+          },
+          {
+            id: 'treino_b_ex2', workoutId: 'treino_b', order: 2,
+            name: 'Remada Baixa com Triângulo', sets: 3, setsReps: '3 × 10', minReps: 10, maxReps: 10,
+            cadence: 'Pausa 1s', ecc: 3, peakSec: 1, conc: 1, restSec: 75, restRange: '60s – 90s',
+            gymCue: 'Coluna ereta, puxar o triângulo em direção ao umbigo com cotovelos rentes ao corpo.',
+            peakTitle: 'Retração total das escápulas',
+            peakDetail: 'No final da puxada, esmague as escápulas por 1s antes de estender os braços devagar.',
+            videoId: null, isShort: false,
+            home: {
+              name: 'Remada Sentada com Elástico ou Remada Curvada',
+              equipment: 'Superband nos pés ou halteres/mochila',
+              cue: 'Puxe os cotovelos rente ao corpo sem encolher os ombros, mantendo coluna neutra.',
+              peak: 'Segure 1 segundo aproximando as escápulas no final da puxada.'
+            }
+          },
+          {
+            id: 'treino_b_ex3', workoutId: 'treino_b', order: 3,
+            name: 'Desenvolvimento com Halteres', sets: 3, setsReps: '3 × 12', minReps: 12, maxReps: 12,
+            cadence: 'Cadência 3-0-1', ecc: 3, peakSec: 1, conc: 1, restSec: 75, restRange: '60s – 90s',
+            gymCue: 'Costas apoiadas no banco, cotovelos levemente à frente da linha dos ombros.',
+            peakTitle: 'Extensão acima da cabeça (sem travar)',
+            peakDetail: 'Contraia os deltoides no topo mantendo a lombar neutra e desça em 3 segundos.',
+            videoId: null, isShort: false,
+            home: {
+              name: 'Desenvolvimento Sentada com Halteres ou Garrafas',
+              equipment: 'Halteres, garrafas cheias ou elástico sob o quadril',
+              cue: 'Sentada com costas apoiadas, empurre a carga verticalmente sem arquear a lombar.',
+              peak: 'Contraia os ombros no topo e controle a descida em 3 segundos.'
+            }
+          },
+          {
+            id: 'treino_b_ex4', workoutId: 'treino_b', order: 4,
+            name: 'Elevação Lateral com Halteres', sets: 4, setsReps: '4 × 12', minReps: 12, maxReps: 12,
+            cadence: 'Pausa 1s', ecc: 2, peakSec: 1, conc: 1, restSec: 60, restRange: '60s – 75s',
+            gymCue: 'Elevar até a linha dos ombros liderando com os cotovelos, sem jogar o trapézio.',
+            peakTitle: 'Altura dos ombros (90°)',
+            peakDetail: 'No alinhamento horizontal com os ombros, segure 1s sustentando o deltoide lateral.',
+            videoId: null, isShort: false,
+            home: {
+              name: 'Elevação Lateral com Halteres Leves ou Garrafas',
+              equipment: 'Halteres leves, garrafas d’água ou elástico leve',
+              cue: 'Eleve os braços lateralmente até a altura dos ombros evitando impulso de tronco.',
+              peak: 'Pausa de 1 segundo na altura dos ombros antes da descida lenta.'
+            }
+          },
+          {
+            id: 'treino_b_ex5', workoutId: 'treino_b', order: 5,
+            name: 'Rosca Direta com Barra ou Halteres', sets: 3, setsReps: '3 × 12', minReps: 12, maxReps: 12,
+            cadence: 'Pausa 1s', ecc: 3, peakSec: 1, conc: 1, restSec: 60, restRange: '60s – 75s',
+            gymCue: 'Cotovelos fixos ao lado do corpo, sem balanço de tronco.',
+            peakTitle: 'Flexão máxima do bíceps',
+            peakDetail: 'No topo da flexão, aperte o bíceps por 1 segundo e controle a descida em 3 segundos.',
+            videoId: null, isShort: false,
+            home: {
+              name: 'Rosca Direta com Elástico, Halteres ou Mochila',
+              equipment: 'Elástico pisado no chão, halteres ou mochila',
+              cue: 'Mantenha cotovelos junto às costelas e flexione os antebraços sem compensar com a lombar.',
+              peak: 'Contraia forte o bíceps por 1 segundo no topo antes de descer devagar.'
+            }
+          },
+          {
+            id: 'treino_b_ex6', workoutId: 'treino_b', order: 6,
+            name: 'Prancha Abdominal Isométrica', sets: 3, setsReps: '3 × 45s', minReps: 45, maxReps: 45,
+            cadence: 'Isometria 45s', ecc: 0, peakSec: 45, conc: 0, restSec: 45, restRange: '45s – 60s',
+            gymCue: 'Antebraços no solo, glúteos e abdômen firmes, sem deixar a lombar cair.',
+            peakTitle: 'Contração contínua do core',
+            peakDetail: 'Costelas fechadas e respiração constante durante os 45 segundos.',
+            videoId: null, isShort: false,
+            home: {
+              name: 'Prancha Abdominal Isométrica no Tapete',
+              equipment: 'Colchonete ou tapete',
+              cue: 'Mesma execução: antebraços apoiados, tronco alinhado e respiração controlada por 45s.',
+              peak: 'Mantenha abdômen e glúteos ativos durante todo o tempo.'
+            }
+          }
+        ]
+      },
+      {
+        id: 'treino_c', dayIndex: 3, dayShort: 'QUA', dayFull: 'Quarta-feira', code: 'Treino C', shortCode: 'C',
+        title: 'Glúteos (Alongamento) + Quadríceps',
+        subtitle: 'Alongamento Sob Carga & Quadríceps',
+        vector: 'Hipertrofia mediada pelo alongamento profundo sob carga controlada, sem impacto articular.',
+        activation: 'Ativação Pré-Treino (4 min): Mobilidade de tornozelo na parede (15 reps/lado) + 2 séries de 12 reps de agachamento livre com peso corporal e descida lenta.',
+        isLower: true,
+        exercises: [
+          {
+            id: 'treino_c_ex1', workoutId: 'treino_c', order: 1,
+            name: 'Agachamento Búlgaro', sets: 4, setsReps: '4 × 8–10 por perna', minReps: 8, maxReps: 10,
+            cadence: 'Cadência 3-1-1', ecc: 3, peakSec: 1, conc: 1, restSec: 105, restRange: '90s – 120s',
+            gymCue: 'Passo longo, tronco levemente inclinado à frente, força no calcanhar da frente.',
+            peakTitle: 'Transição inferior + extensão final',
+            peakDetail: 'O pico de tensão mecânica ocorre no fundo (joelho de trás próximo ao chão), e o pico de contração ocorre ao estender o quadril no topo sem travar o joelho.',
+            videoId: 'NY8mzJB0YT0', isShort: false,
+            home: {
+              name: 'Agachamento Búlgaro no Sofá ou Cadeira',
+              equipment: 'Sofá/cadeira firme + halteres ou mochila nas costas',
+              cue: 'Peito do pé de trás apoiado no sofá, passo longo à frente e descida lenta em 3s com força no calcanhar da frente.',
+              peak: 'Controle o fundo do movimento e contraia o glúteo ao estender o quadril sem travar o joelho.'
+            }
+          },
+          {
+            id: 'treino_c_ex2', workoutId: 'treino_c', order: 2,
+            name: 'Leg Press 45° (Pés Altos)', sets: 4, setsReps: '4 × 10–12', minReps: 10, maxReps: 12,
+            cadence: 'Cadência 3-0-1', ecc: 3, peakSec: 1, conc: 1, restSec: 105, restRange: '90s – 120s',
+            gymCue: 'Pés no topo da plataforma, afastados na largura dos ombros. Não tire a lombar.',
+            peakTitle: 'Extensão completa controlada',
+            peakDetail: 'Ao empurrar a plataforma até quase estender os joelhos, contraindo glúteos (com máxima tensão de alongamento na base da descida).',
+            videoId: 'OO9xx7UVUJA', isShort: false,
+            home: {
+              name: 'Agachamento Profundo Controlado (Goblet ou Mochila)',
+              equipment: 'Mochila pesada abraçada ou halter/galão no peito',
+              cue: 'Desça em 3s buscando amplitude profunda com a lombar neutra e empurre o chão pelos calcanhares.',
+              peak: 'Máxima tensão de alongamento na base e contração dos glúteos ao subir sem travar os joelhos.'
+            }
+          },
+          {
+            id: 'treino_c_ex3', workoutId: 'treino_c', order: 3,
+            name: 'Levantamento Terra Romeno (RDL)', sets: 3, setsReps: '3 × 10', minReps: 10, maxReps: 10,
+            cadence: 'Cadência 3-1-1', ecc: 3, peakSec: 1, conc: 1, restSec: 105, restRange: '90s – 120s',
+            gymCue: 'Empurre o quadril para trás flexionando levemente os joelhos durante a descida.',
+            peakTitle: 'Encaixe final do quadril',
+            peakDetail: 'Ao trazer o quadril à frente na subida, contraindo o glúteo por 1 segundo (aproveitando o pré-estiramento profundo na descida).',
+            videoId: 'LyE-au2qLEc', isShort: false,
+            home: {
+              name: 'RDL com Halteres, Mochila ou Superband',
+              equipment: 'Halteres, mochila pesada ou elástico resistente sob os pés',
+              cue: 'Empurre o quadril para trás em 3s com canelas quase verticais e coluna firme.',
+              peak: 'Suba trazendo o quadril à frente e segure a contração firme do glúteo por 1 segundo.'
+            }
+          },
+          {
+            id: 'treino_c_ex4', workoutId: 'treino_c', order: 4,
+            name: 'Cadeira Extensora', sets: 3, setsReps: '3 × 12', minReps: 12, maxReps: 12,
+            cadence: 'Pausa 1s', ecc: 3, peakSec: 1, conc: 1, restSec: 65, restRange: '60s – 75s',
+            gymCue: 'Costas bem apoiadas, segurando firme nas alças laterais.',
+            peakTitle: 'Extensão total dos joelhos',
+            peakDetail: 'No topo do movimento, quando as pernas ficam totalmente paralelas ao chão.',
+            videoId: 'aEcEA0_WZC8', isShort: false,
+            home: {
+              name: 'Extensão de Joelhos Sentada com Caneleira/Elástico',
+              equipment: 'Cadeira firme + caneleira ou elástico preso ao pé da cadeira',
+              cue: 'Costas totalmente apoiadas, estenda o joelho controladamente (pode ser unilateral) sem tirar o quadril do assento.',
+              peak: 'Segure 1 segundo no topo com a perna paralela ao chão e quadríceps totalmente contraído.'
+            }
+          },
+          {
+            id: 'treino_c_ex5', workoutId: 'treino_c', order: 5,
+            name: 'Abdução de Quadril na Polia', sets: 3, setsReps: '3 × 12–15 por perna', minReps: 12, maxReps: 15,
+            cadence: 'Pausa 1s', ecc: 2, peakSec: 1, conc: 1, restSec: 65, restRange: '60s – 75s',
+            gymCue: 'Tornozeleira na perna de fora; tronco ereto e abdômen contraído.',
+            peakTitle: 'Elevação lateral máxima (40°–45°)',
+            peakDetail: 'No ponto mais alto da abertura lateral da perna, segurando 1 segundo no glúteo médio.',
+            videoId: 'Qk0X4x03hR0', isShort: false,
+            home: {
+              name: 'Abdução Lateral em Pé ou Deitada com Miniband',
+              equipment: 'Miniband nos tornozelos ou caneleira + apoio de parede/cadeira',
+              cue: 'Tronco ereto e abdômen travado; eleve a perna lateralmente entre 40° e 45° sem inclinar o quadril.',
+              peak: 'Segure 1 segundo no ponto mais alto focando no glúteo médio.'
+            }
+          }
+        ]
+      },
+      {
+        id: 'treino_d', dayIndex: 4, dayShort: 'QUI', dayFull: 'Quinta-feira', code: 'Treino D', shortCode: 'D',
+        title: 'Superiores (Peito/Braços) + Mobilidade',
+        subtitle: 'Peito, Tríceps, Core & Mobilidade',
+        vector: 'Estabilidade de tronco, fortalecimento de superiores e mobilidade de quadril e tornozelos.',
+        activation: 'Aquecimento rápido (3 min): Circundução de ombros + abertura torácica na parede (12 reps).',
+        isLower: false,
+        exercises: [
+          {
+            id: 'treino_d_ex1', workoutId: 'treino_d', order: 1,
+            name: 'Supino Inclinado com Halteres', sets: 3, setsReps: '3 × 10', minReps: 10, maxReps: 10,
+            cadence: 'Cadência 3-0-1', ecc: 3, peakSec: 1, conc: 1, restSec: 75, restRange: '60s – 90s',
+            gymCue: 'Banco a 30°–45°, escápulas encaixadas e cotovelos a ~45° do tronco.',
+            peakTitle: 'Aproximação no topo',
+            peakDetail: 'Contraia o peitoral no topo sem bater os halteres e desça controlando em 3s.',
+            videoId: null, isShort: false,
+            home: {
+              name: 'Flexão Inclinada no Sofá ou Supino no Solo',
+              equipment: 'Sofá firme ou halteres no tapete',
+              cue: 'Desça o peito em 3 segundos com cotovelos a 45° e core firme.',
+              peak: 'Empurre até o topo contraindo o peitoral.'
+            }
+          },
+          {
+            id: 'treino_d_ex2', workoutId: 'treino_d', order: 2,
+            name: 'Crucifixo na Máquina / Peck Deck', sets: 3, setsReps: '3 × 12', minReps: 12, maxReps: 12,
+            cadence: 'Pausa 1s', ecc: 3, peakSec: 1, conc: 1, restSec: 65, restRange: '60s – 75s',
+            gymCue: 'Ombros baixos e apoiados no encosto, braços em leve arco.',
+            peakTitle: 'Fechamento frontal máximo',
+            peakDetail: 'Segure 1 segundo ao aproximar os braços à frente do peito.',
+            videoId: null, isShort: false,
+            home: {
+              name: 'Crucifixo no Solo com Halteres ou Elástico',
+              equipment: 'Halteres/garrafas ou elástico passado nas costas',
+              cue: 'Abra os braços em leve arco até tocar suavemente o solo e feche à frente do peito.',
+              peak: 'Segure 1 segundo no fechamento frontal.'
+            }
+          },
+          {
+            id: 'treino_d_ex3', workoutId: 'treino_d', order: 3,
+            name: 'Tríceps Corda na Polia', sets: 3, setsReps: '3 × 12', minReps: 12, maxReps: 12,
+            cadence: 'Pausa 1s', ecc: 2, peakSec: 1, conc: 1, restSec: 60, restRange: '60s – 75s',
+            gymCue: 'Cotovelos colados ao tronco, abrir a corda ao estender no final.',
+            peakTitle: 'Extensão total dos cotovelos',
+            peakDetail: 'No ponto mais baixo ao abrir a corda, aperte o tríceps por 1 segundo.',
+            videoId: null, isShort: false,
+            home: {
+              name: 'Tríceps Coice com Halter ou Extensão com Elástico',
+              equipment: 'Elástico ancorado no alto ou halteres/garrafas',
+              cue: 'Cotovelos fixos ao lado do tronco; estenda completamente os antebraços.',
+              peak: 'Segure 1 segundo na extensão máxima do cotovelo.'
+            }
+          },
+          {
+            id: 'treino_d_ex4', workoutId: 'treino_d', order: 4,
+            name: 'Tríceps Francês Unilateral', sets: 3, setsReps: '3 × 12 por braço', minReps: 12, maxReps: 12,
+            cadence: 'Cadência 3-0-1', ecc: 3, peakSec: 1, conc: 1, restSec: 60, restRange: '60s – 75s',
+            gymCue: 'Cotovelo apontado para cima e estável; alongar atrás da cabeça e estender.',
+            peakTitle: 'Extensão vertical controlada',
+            peakDetail: 'Contraia a cabeça longa do tríceps no topo antes da descida lenta em 3s.',
+            videoId: null, isShort: false,
+            home: {
+              name: 'Tríceps Francês Unilateral com Halter ou Garrafa',
+              equipment: 'Halter ou garrafa cheia de água',
+              cue: 'Estabilize o braço com a outra mão e estenda verticalmente acima da cabeça.',
+              peak: 'Contraia o tríceps no topo e desça em 3 segundos.'
+            }
+          },
+          {
+            id: 'treino_d_ex5', workoutId: 'treino_d', order: 5,
+            name: 'Abdominal Supra no Solo ou Máquina', sets: 3, setsReps: '3 × 15', minReps: 15, maxReps: 15,
+            cadence: 'Pausa 1s', ecc: 2, peakSec: 1, conc: 1, restSec: 45, restRange: '45s – 60s',
+            gymCue: 'Enrolar o tronco aproximando costelas do quadril sem puxar o pescoço.',
+            peakTitle: 'Flexão máxima do tronco',
+            peakDetail: 'Solte o ar no topo e segure 1 segundo antes de retornar devagar.',
+            videoId: null, isShort: false,
+            home: {
+              name: 'Abdominal Supra no Colchonete',
+              equipment: 'Tapete ou colchonete',
+              cue: 'Joelhos flexionados, tire as escápulas do chão expirando na subida.',
+              peak: 'Segure 1 segundo no topo esvaziando o ar.'
+            }
+          },
+          {
+            id: 'treino_d_ex6', workoutId: 'treino_d', order: 6,
+            name: 'Mobilidade de Quadril 90/90', sets: 1, setsReps: '3 min contínuos', minReps: 3, maxReps: 3,
+            cadence: 'Fluxo lento', ecc: 0, peakSec: 2, conc: 0, restSec: 45, restRange: 'Contínuo',
+            gymCue: 'Sentada no solo com ambas as pernas a 90°, alterne rotação interna e externa suavemente.',
+            peakTitle: 'Amplitude final controlada',
+            peakDetail: 'Pause 2 segundos em cada lado com coluna alongada.',
+            videoId: null, isShort: false,
+            home: {
+              name: 'Mobilidade de Quadril 90/90 no Tapete',
+              equipment: 'Tapete ou colchonete',
+              cue: 'Transições suaves entre rotação interna e externa por 3 minutos.',
+              peak: 'Respire fundo e mantenha 2 segundos em cada extremo.'
+            }
+          }
+        ]
+      },
+      {
+        id: 'treino_e', dayIndex: 5, dayShort: 'SEX', dayFull: 'Sexta-feira', code: 'Treino E', shortCode: 'E',
+        title: 'Glúteos (Fibras Superiores/Médio)',
+        subtitle: 'Fibras Superiores, Médio & Isoladores',
+        vector: 'Abdução, rotação externa e estímulo unilateral para simetria e contorno lateral do glúteo.',
+        activation: 'Ativação Pré-Treino (4 min): Caminhada lateral com miniband acima dos joelhos (Monster Walk) — 2 séries × 15 passos para cada lado com joelhos semiflexionados.',
+        isLower: true,
+        exercises: [
+          {
+            id: 'treino_e_ex1', workoutId: 'treino_e', order: 1,
+            name: 'Elevação Pélvica B-Stance', sets: 4, setsReps: '4 × 10 por perna', minReps: 10, maxReps: 10,
+            cadence: 'Pausa 1–2s', ecc: 2, peakSec: 2, conc: 1, restSec: 105, restRange: '90s – 120s',
+            gymCue: 'Pé de trabalho firme; o outro pé fica um pouco à frente apoiado só no calcanhar.',
+            peakTitle: 'Topo da extensão unilateral',
+            peakDetail: 'Quando o quadril atinge o alinhamento horizontal máximo, concentrando 80% da carga no glúteo da perna de apoio por 1–2s.',
+            videoId: '9rDq2uQdau0', isShort: false,
+            home: {
+              name: 'Elevação Pélvica B-Stance no Sofá ou Solo',
+              equipment: 'Sofá/colchonete + mochila/halter no quadril',
+              cue: 'Pé principal firme e pé auxiliar à frente apoiado só no calcanhar. Empurre pelo calcanhar da perna de trabalho.',
+              peak: 'No alinhamento horizontal máximo, concentre 80% da carga no glúteo de apoio por 1–2s.'
+            }
+          },
+          {
+            id: 'treino_e_ex2', workoutId: 'treino_e', order: 2,
+            name: 'Agachamento Sumô (Halter/Smith)', sets: 4, setsReps: '4 × 10–12', minReps: 10, maxReps: 12,
+            cadence: 'Cadência 3-0-1', ecc: 3, peakSec: 1, conc: 1, restSec: 105, restRange: '90s – 120s',
+            gymCue: 'Pés bem afastados, pontas a 45° para fora, joelhos acompanhando a ponta dos pés.',
+            peakTitle: 'Retorno ao topo + contração isométrica',
+            peakDetail: 'Ao completar a extensão de quadril e joelhos na subida, apertando glúteos e adutores antes de descer.',
+            videoId: 'V4A0QrhcBLk', isShort: false,
+            home: {
+              name: 'Agachamento Sumô com Halter, Kettlebell ou Mochila',
+              equipment: 'Halter pesado, mochila cheia ou garrafão ao centro',
+              cue: 'Pés afastados a 45° para fora, joelhos alinhados aos pés e descida controlada em 3s.',
+              peak: 'Ao subir, aperte glúteos e adutores antes de iniciar a próxima repetição.'
+            }
+          },
+          {
+            id: 'treino_e_ex3', workoutId: 'treino_e', order: 3,
+            name: 'Hiperextensão no Banco Romano', sets: 3, setsReps: '3 × 12–15', minReps: 12, maxReps: 15,
+            cadence: 'Pausa 1s', ecc: 3, peakSec: 1, conc: 1, restSec: 65, restRange: '60s – 75s',
+            gymCue: 'Pés girados para fora (45°), parte alta das costas levemente arredondada.',
+            peakTitle: 'Alinhamento neutro do tronco',
+            peakDetail: 'Quando o tronco fica alinhado com as pernas (não suba além da linha reta para não transferir tensão para a lombar).',
+            videoId: 'epOjoro669A', isShort: true,
+            home: {
+              name: 'Frog Pump (Ponte Borboleta) ou Reverse Hyper no Sofá',
+              equipment: 'Colchonete (Frog Pump) ou borda do sofá',
+              cue: 'Junte as solas dos pés deixando joelhos abertos (rotação externa) e eleve o quadril usando apenas os glúteos.',
+              peak: 'Segure 1 segundo no alinhamento neutro sem forçar a lombar.'
+            }
+          },
+          {
+            id: 'treino_e_ex4', workoutId: 'treino_e', order: 4,
+            name: 'Cadeira Abdutora (Tronco Ereto)', sets: 3, setsReps: '3 × 15', minReps: 15, maxReps: 15,
+            cadence: 'Pausa 1s', ecc: 2, peakSec: 1, conc: 1, restSec: 65, restRange: '60s – 75s',
+            gymCue: 'Costas totalmente apoiadas no encosto para isolar o glúteo médio.',
+            peakTitle: 'Abdução máxima com costas apoiadas',
+            peakDetail: 'No limite externo do movimento, mantendo o glúteo médio contraído por 1 segundo.',
+            videoId: 'gNViDE_kHpY', isShort: false,
+            home: {
+              name: 'Abdução Sentada Ereta ou Clamshell com Miniband Forte',
+              equipment: 'Cadeira com encosto firme + miniband forte acima dos joelhos',
+              cue: 'Costas 100% apoiadas no encosto; empurre os joelhos para fora controlando o retorno.',
+              peak: 'No ponto mais afastado das pernas, mantenha o glúteo médio contraído por 1s.'
+            }
+          },
+          {
+            id: 'treino_e_ex5', workoutId: 'treino_e', order: 5,
+            name: 'Panturrilha em Pé ou Sentado', sets: 4, setsReps: '4 × 12–15', minReps: 12, maxReps: 15,
+            cadence: 'Pausa 2s', ecc: 3, peakSec: 2, conc: 1, restSec: 60, restRange: '60s – 75s',
+            gymCue: 'Ativa a bomba muscular da panturrilha para drenagem venosa/linfática.',
+            peakTitle: 'Flexão plantar máxima',
+            peakDetail: 'Na ponta máxima dos pés (topo), segurando 2 segundos e alongando bem o calcanhar na descida.',
+            videoId: null, isShort: false,
+            home: {
+              name: 'Elevação de Panturrilha no Degrau ou Livro Grosso',
+              equipment: 'Degrau de escada ou livro grosso + apoio de parede',
+              cue: 'Desça bem o calcanhar alongando em 3s e suba até a ponta máxima dos pés.',
+              peak: 'Segure 2 segundos no topo para ativar a bomba venosa e linfática.'
+            }
+          }
+        ]
+      },
+      {
+        id: 'sabado', dayIndex: 6, dayShort: 'SÁB', dayFull: 'Sábado (6º dia)', code: 'Opcional', shortCode: 'Crd',
+        title: 'Cardio Baixo Impacto (30–40 min)',
+        subtitle: 'Retorno Venoso & Drenagem',
+        vector: 'Bicicleta ergométrica leve ou elíptico sem carga alta para estimular o retorno venoso.',
+        activation: 'Sem impacto articular: mantenha ritmo leve a moderado para circulação e drenagem linfática.',
+        isLower: false,
+        exercises: [
+          {
+            id: 'sabado_ex1', workoutId: 'sabado', order: 1,
+            name: 'Bicicleta Ergométrica Leve ou Elíptico', sets: 1, setsReps: '30–40 min leves', minReps: 30, maxReps: 40,
+            cadence: 'Ritmo leve', ecc: 0, peakSec: 0, conc: 0, restSec: 60, restRange: 'Contínuo',
+            gymCue: 'Carga baixa a moderada, sem picos de fadiga nas coxas. Foco em retorno venoso.',
+            peakTitle: 'Ritmo fluido sem impacto',
+            peakDetail: 'Pedalada contínua e confortável para estimular drenagem linfática.',
+            videoId: null, isShort: false,
+            home: {
+              name: 'Caminhada Plana Leve ou Bike Doméstica',
+              equipment: 'Tênis confortável (sem saltos ou corrida)',
+              cue: '30 a 40 minutos de caminhada plana constante ou bicicleta leve.',
+              peak: 'Finalize com 5–10 min de elevação das pernas e hidratação.'
+            }
+          }
+        ]
+      },
+      {
+        id: 'domingo', dayIndex: 7, dayShort: 'DOM', dayFull: 'Domingo (7º dia)', code: 'Recuperação', shortCode: 'Rec',
+        title: 'Descanso Total ou Alongamento',
+        subtitle: 'Recuperação Sistêmica & Drenagem',
+        vector: 'Recuperação sistêmica, liberação miofascial suave e redução de retenção hídrica.',
+        activation: 'Priorize sono, hidratação e elevação suave das pernas para drenagem linfática.',
+        isLower: false,
+        exercises: [
+          {
+            id: 'domingo_ex1', workoutId: 'domingo', order: 1,
+            name: 'Alongamento Suave + Elevação de Pernas', sets: 1, setsReps: '15–20 min suaves', minReps: 15, maxReps: 20,
+            cadence: 'Respiração lenta', ecc: 0, peakSec: 0, conc: 0, restSec: 60, restRange: 'Livre',
+            gymCue: 'Alongamento suave de glúteos, posteriores e flexores de quadril + liberação miofascial leve.',
+            peakTitle: 'Relaxamento e retorno linfático',
+            peakDetail: 'Finalize com 10 minutos de pernas elevadas na parede para reduzir edema.',
+            videoId: null, isShort: false,
+            home: {
+              name: 'Pernas na Parede + Liberação Miofascial Suave',
+              equipment: 'Tapete e parede livre',
+              cue: 'Mobilidade suave de tornozelo e quadril seguida de 10 minutos com as pernas elevadas.',
+              peak: 'Respiração diafragmática profunda para redução de retenção hídrica.'
+            }
+          }
+        ]
+      }
+    ];
+
+    const ALL_EXERCISES = WEEKLY_PLAN.flatMap(w => w.exercises);
+
+    function defaultDayId() {
+      const jsDay = new Date().getDay(); // 0=Sun..6=Sat
+      const idx = jsDay === 0 ? 7 : jsDay;
+      return (WEEKLY_PLAN.find(w => w.dayIndex === idx) || WEEKLY_PLAN[0]).id;
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return {
+        locationMode: 'GYM',
+        progress: {}, // exerciseId -> { weight, reps, readyToProgress, notes }
+        sessions: []  // { id, dateKey, workoutId, workoutTitle, locationMode, setsCompleted, durationMin, heavyLegs, cooldownDone, notes }
+      };
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      } catch (_) {}
+    }
+
+    let store = loadData();
+    let ui = {
+      tab: 'today',
+      selectedWorkoutId: defaultDayId(),
+      activeSession: null, // { workoutId, startedAt, activationDone, modeOverrides:{}, setsDone:{} }
+      videoFilter: 'all',
+      onlyWithVideo: false,
+      search: '',
+      restTimer: { running: false, exerciseName: '', remaining: 0, total: 90, intervalId: null },
+      pacer: { exerciseId: null, phase: '', secLeft: 0, rep: 1, intervalId: null }
+    };
+
+    function workoutById(id) {
+      return WEEKLY_PLAN.find(w => w.id === id) || WEEKLY_PLAN[0];
+    }
+
+    function exerciseById(id) {
+      return ALL_EXERCISES.find(e => e.id === id);
+    }
+
+    function fmtWeight(w) {
+      if (!w || isNaN(w)) return '0';
+      return Number.isInteger(w) ? String(w) : w.toFixed(1).replace('.', ',');
+    }
+
+    function suggestedNextWeight(w) {
+      if (!w || w <= 0) return null;
+      const next = Math.round(w * 1.035 * 2) / 2;
+      return next <= w ? w + 0.5 : next;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastContainer');
+      el.innerHTML = `<div class="toast">${escapeHtml(msg)}</div>`;
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.innerHTML = ''; }, 3000);
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    /* --- REST TIMER --- */
+    function startRestTimer(exerciseName, seconds) {
+      stopRestTimer(false);
+      ui.restTimer.running = true;
+      ui.restTimer.exerciseName = exerciseName;
+      ui.restTimer.remaining = seconds;
+      ui.restTimer.total = seconds;
+      renderRestBar();
+      ui.restTimer.intervalId = setInterval(() => {
+        ui.restTimer.remaining -= 1;
+        if (ui.restTimer.remaining <= 0) {
+          stopRestTimer(false);
+          showToast('Descanso concluído! Pronta para a próxima série.');
+          renderRestBar();
+          return;
+        }
+        renderRestBar();
+      }, 1000);
+    }
+
+    function addRestSeconds(delta) {
+      if (!ui.restTimer.running) return;
+      ui.restTimer.remaining = Math.min(300, Math.max(5, ui.restTimer.remaining + delta));
+      ui.restTimer.total = Math.max(ui.restTimer.total, ui.restTimer.remaining);
+      renderRestBar();
+    }
+
+    function stopRestTimer(rerender = true) {
+      if (ui.restTimer.intervalId) clearInterval(ui.restTimer.intervalId);
+      ui.restTimer = { running: false, exerciseName: '', remaining: 0, total: 90, intervalId: null };
+      if (rerender) renderRestBar();
+    }
+
+    function renderRestBar() {
+      const container = document.getElementById('restBarContainer');
+      if (!ui.restTimer.running) {
+        container.innerHTML = '';
+        return;
+      }
+      const m = String(Math.floor(ui.restTimer.remaining / 60)).padStart(2, '0');
+      const s = String(ui.restTimer.remaining % 60).padStart(2, '0');
+      container.innerHTML = `
+        <div class="rest-bar">
+          <div class="rest-bar-inner">
+            <div>
+              <div style="font-size:11px;font-family:var(--font-mono);opacity:0.85;">DESCANSO • ${escapeHtml(ui.restTimer.exerciseName)}</div>
+              <div class="rest-time">${m}:${s}</div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button onclick="addRestSeconds(15)">+15s</button>
+              <button onclick="stopRestTimer()">Pular</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* --- CADENCE PACER --- */
+    function togglePacer(exerciseId) {
+      if (ui.pacer.exerciseId === exerciseId) {
+        stopPacer();
+        render();
+        return;
+      }
+      stopPacer();
+      const ex = exerciseById(exerciseId);
+      if (!ex || ex.ecc <= 0) return;
+
+      const phases = [
+        { key: 'ecc', label: 'Descida Controlada', sec: Math.max(1, ex.ecc) },
+        { key: 'conc', label: 'Subida Firme', sec: Math.max(1, ex.conc) },
+        { key: 'peak', label: 'PICO DE CONTRAÇÃO', sec: Math.max(1, ex.peakSec) }
+      ];
+      let pIdx = 0;
+      let secLeft = phases[0].sec;
+      let rep = 1;
+
+      ui.pacer = {
+        exerciseId,
+        phaseKey: phases[0].key,
+        phaseLabel: phases[0].label,
+        secLeft,
+        rep,
+        intervalId: setInterval(() => {
+          secLeft -= 1;
+          if (secLeft <= 0) {
+            pIdx = (pIdx + 1) % phases.length;
+            if (pIdx === 0) rep += 1;
+            secLeft = phases[pIdx].sec;
+          }
+          ui.pacer.phaseKey = phases[pIdx].key;
+          ui.pacer.phaseLabel = phases[pIdx].label;
+          ui.pacer.secLeft = secLeft;
+          ui.pacer.rep = rep;
+          render();
+        }, 1000)
+      };
+      render();
+    }
+
+    function stopPacer() {
+      if (ui.pacer.intervalId) clearInterval(ui.pacer.intervalId);
+      ui.pacer = { exerciseId: null, phaseKey: '', phaseLabel: '', secLeft: 0, rep: 1, intervalId: null };
+    }
+
+    /* --- ACTIONS --- */
+    function setGlobalMode(mode) {
+      store.locationMode = mode;
+      saveData();
+      render();
+    }
+
+    function selectDay(id) {
+      ui.selectedWorkoutId = id;
+      render();
+    }
+
+    function startWorkout(workoutId) {
+      if (!ui.activeSession || ui.activeSession.workoutId !== workoutId) {
+        ui.activeSession = {
+          workoutId,
+          startedAt: Date.now(),
+          activationDone: false,
+          modeOverrides: {},
+          setsDone: {}
+        };
+      }
+      render();
+    }
+
+    function exitActiveWorkout() {
+      stopPacer();
+      ui.activeSession = null;
+      render();
+    }
+
+    function toggleActivation() {
+      if (!ui.activeSession) return;
+      ui.activeSession.activationDone = !ui.activeSession.activationDone;
+      render();
+    }
+
+    function effectiveMode(exId) {
+      if (ui.activeSession && ui.activeSession.modeOverrides[exId]) {
+        return ui.activeSession.modeOverrides[exId];
+      }
+      return store.locationMode;
+    }
+
+    function toggleExerciseMode(exId) {
+      if (!ui.activeSession) return;
+      const cur = effectiveMode(exId);
+      ui.activeSession.modeOverrides[exId] = cur === 'GYM' ? 'HOME' : 'GYM';
+      render();
+    }
+
+    function toggleSet(exId, setNum) {
+      if (!ui.activeSession) return;
+      const ex = exerciseById(exId);
+      const cur = ui.activeSession.setsDone[exId] || 0;
+      const next = setNum <= cur ? setNum - 1 : setNum;
+      ui.activeSession.setsDone[exId] = Math.max(0, Math.min(ex.sets, next));
+      if (next > cur) {
+        startRestTimer(ex.name, ex.restSec);
+      }
+      const saved = store.progress[exId];
+      if (saved && saved.weight > 0 && next >= ex.sets && (saved.reps || ex.minReps) >= ex.maxReps) {
+        saved.readyToProgress = true;
+        saveData();
+      }
+      render();
+    }
+
+    /* --- MODALS --- */
+    function openVideoModal(exId, modeArg) {
+      const ex = exerciseById(exId);
+      if (!ex) return;
+      let mode = modeArg || effectiveMode(exId);
+      let altEmbed = false;
+
+      function renderModal() {
+        const title = mode === 'GYM' ? ex.name : ex.home.name;
+        const cue = mode === 'GYM' ? ex.gymCue : ex.home.cue;
+        const peak = mode === 'GYM' ? ex.peakDetail : ex.home.peak;
+        const embedBase = altEmbed ? 'https://www.youtube.com/embed/' : 'https://www.youtube-nocookie.com/embed/';
+        const videoHtml = ex.videoId ? `
+          <div class="video-frame-wrap ${ex.isShort ? 'short' : ''}">
+            <iframe
+              src="${embedBase}${ex.videoId}?rel=0&modestbranding=1&playsinline=1"
+              title="Execução: ${escapeHtml(ex.name)}"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen>
+            </iframe>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <button class="btn-outline" style="padding:7px 10px;min-height:36px;font-size:12px;" id="toggleAltEmbedBtn">
+              ${altEmbed ? 'Usar player padrão' : 'Não carregou? Player alternativo'}
+            </button>
+            <a href="https://www.youtube.com/${ex.isShort ? 'shorts/' : 'watch?v='}${ex.videoId}" target="_blank" rel="noopener" style="font-size:12px;color:var(--wine);font-weight:700;text-decoration:none;">Abrir no YouTube ↗</a>
+          </div>
+        ` : `
+          <div class="activation-card" style="margin:10px 0;">
+            <div style="font-weight:700;font-size:14px;">Execução Guiada</div>
+            <div class="muted" style="margin-top:3px;">Siga o passo a passo, a cadência controlada e o ponto exato do pico de contração abaixo.</div>
+          </div>
+        `;
+
+        document.getElementById('modalContainer').innerHTML = `
+          <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+            <div class="modal-sheet">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+                <div>
+                  <div class="eyebrow">EXECUÇÃO NO APP</div>
+                  <h2 style="margin-top:3px;">${escapeHtml(title)}</h2>
+                </div>
+                <button class="btn-outline" style="min-height:38px;padding:6px 12px;" onclick="closeModal()">✕</button>
+              </div>
+              ${videoHtml}
+              <div class="segmented" style="margin-bottom:12px;">
+                <button class="${mode === 'GYM' ? 'active' : ''}" id="modalGymBtn">🏋️ Academia</button>
+                <button class="${mode === 'HOME' ? 'active home-active' : ''}" id="modalHomeBtn">🏠 Adaptação em Casa</button>
+              </div>
+              <div class="peak-box">
+                <div class="peak-label"><span>⚡ PONTO EXATO DO PICO DE CONTRAÇÃO</span><span>${escapeHtml(ex.cadence)}</span></div>
+                <div class="peak-title">${escapeHtml(ex.peakTitle)}</div>
+                <div class="peak-text">${escapeHtml(peak)}</div>
+              </div>
+              <div class="card" style="margin-bottom:0;background:var(--surface-low);">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <strong>${mode === 'GYM' ? 'Execução na Academia' : 'Como adaptar em Casa'}</strong>
+                  <span class="mono-meta">${escapeHtml(ex.setsReps)}</span>
+                </div>
+                ${mode === 'HOME' ? `<div class="equip-pill">Equipamento: ${escapeHtml(ex.home.equipment)}</div>` : ''}
+                <p class="muted" style="margin-top:4px;">${escapeHtml(cue)}</p>
+                <p style="font-size:12px;color:var(--sage);font-weight:600;margin-top:8px;">Descanso recomendado (Lipedema): ${escapeHtml(ex.restRange)}</p>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('modalGymBtn').onclick = () => { mode = 'GYM'; renderModal(); };
+        document.getElementById('modalHomeBtn').onclick = () => { mode = 'HOME'; renderModal(); };
+        const altBtn = document.getElementById('toggleAltEmbedBtn');
+        if (altBtn) altBtn.onclick = () => { altEmbed = !altEmbed; renderModal(); };
+      }
+
+      renderModal();
+    }
+
+    function openLoadModal(exId) {
+      const ex = exerciseById(exId);
+      const saved = store.progress[exId] || { weight: 0, reps: ex.minReps, notes: '' };
+      const nextSuggestion = suggestedNextWeight(saved.weight);
+
+      document.getElementById('modalContainer').innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+          <div class="modal-sheet">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <h2>Registrar Carga</h2>
+              <button class="btn-outline" style="min-height:36px;padding:6px 12px;" onclick="closeModal()">✕</button>
+            </div>
+            <p class="muted" style="margin-bottom:14px;">${escapeHtml(ex.name)} (${escapeHtml(ex.setsReps)})</p>
+            <div class="field-group">
+              <label>Carga atual (kg)</label>
+              <input type="number" step="0.5" min="0" max="1000" id="loadWeightInput" value="${saved.weight || ''}" placeholder="Ex.: 40" />
+            </div>
+            <div class="field-group">
+              <label>Repetições limpas (meta ${ex.minReps}–${ex.maxReps})</label>
+              <input type="number" min="0" max="200" id="loadRepsInput" value="${saved.reps || ex.minReps}" />
+            </div>
+            ${nextSuggestion ? `<div class="progress-banner" style="margin-bottom:12px;">Regra +2% a 5%: ao completar ${ex.maxReps} reps limpas com pico de contração, suba para ${fmtWeight(nextSuggestion)} kg.</div>` : ''}
+            <div class="field-group">
+              <label>Observação (opcional)</label>
+              <textarea rows="2" id="loadNotesInput" placeholder="Ex.: banco furo 3, miniband forte...">${escapeHtml(saved.notes || '')}</textarea>
+            </div>
+            <button class="btn-primary" style="width:100%;" id="saveLoadBtn">Salvar Carga</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('saveLoadBtn').onclick = () => {
+        const w = Math.max(0, Math.min(1000, parseFloat(document.getElementById('loadWeightInput').value) || 0));
+        const r = Math.max(0, Math.min(200, parseInt(document.getElementById('loadRepsInput').value, 10) || ex.minReps));
+        const notes = document.getElementById('loadNotesInput').value.trim().slice(0, 280);
+        const readyToProgress = w > 0 && r >= ex.maxReps;
+        store.progress[exId] = { weight: w, reps: r, readyToProgress, notes };
+        saveData();
+        closeModal();
+        showToast(readyToProgress ? 'Carga salva! Pronta para progredir +2% a 5% na próxima semana.' : 'Carga salva com sucesso.');
+        render();
+      };
+    }
+
+    function openFinishModal() {
+      if (!ui.activeSession) return;
+      const w = workoutById(ui.activeSession.workoutId);
+      document.getElementById('modalContainer').innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+          <div class="modal-sheet">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <h2>Finalizar ${escapeHtml(w.code)}</h2>
+              <button class="btn-outline" style="min-height:36px;padding:6px 12px;" onclick="closeModal()">✕</button>
+            </div>
+            <p style="font-weight:700;color:var(--wine);margin-bottom:12px;">${escapeHtml(w.title)}</p>
+            ${w.isLower ? `
+              <div class="activation-card" style="margin-bottom:12px;">
+                <strong style="font-size:13.5px;display:block;margin-bottom:8px;">Check-in Pós-Treino (Lipedema)</strong>
+                <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:8px;cursor:pointer;">
+                  <input type="checkbox" id="heavyLegsChk" /> Sentiu sensação de peso nas pernas?
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+                  <input type="checkbox" id="cooldownChk" /> Fiz 10 min de caminhada leve / bike ou elevação de pernas
+                </label>
+              </div>
+            ` : ''}
+            <div class="field-group">
+              <label>Notas da sessão (opcional)</label>
+              <textarea rows="2" id="finishNotesInput" placeholder="Como sentiu o pico de contração hoje?"></textarea>
+            </div>
+            <button class="btn-primary" style="width:100%;" id="confirmFinishBtn">Salvar no Histórico</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('confirmFinishBtn').onclick = () => {
+        const setsCompleted = Object.values(ui.activeSession.setsDone).reduce((a, b) => a + b, 0) || 1;
+        const durationMin = Math.max(1, Math.round((Date.now() - ui.activeSession.startedAt) / 60000));
+        const heavyLegs = document.getElementById('heavyLegsChk')?.checked || false;
+        const cooldownDone = document.getElementById('cooldownChk')?.checked || false;
+        const notes = document.getElementById('finishNotesInput').value.trim().slice(0, 350);
+        const dateKey = new Date().toISOString().slice(0, 10);
+
+        store.sessions.unshift({
+          id: 'sess_' + Date.now(),
+          dateKey,
+          workoutId: w.id,
+          workoutTitle: `${w.code} — ${w.title}`,
+          locationMode: store.locationMode,
+          setsCompleted,
+          durationMin,
+          heavyLegs,
+          cooldownDone,
+          notes
+        });
+        saveData();
+        stopRestTimer();
+        stopPacer();
+        ui.activeSession = null;
+        ui.tab = 'progress';
+        closeModal();
+        showToast('Treino salvo no seu histórico!');
+        render();
+      };
+    }
+
+    function closeModal() {
+      document.getElementById('modalContainer').innerHTML = '';
+    }
+
+    function deleteSession(id) {
+      store.sessions = store.sessions.filter(s => s.id !== id);
+      saveData();
+      showToast('Registro removido.');
+      render();
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `vetor-fit-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('Backup JSON baixado!');
+    }
+
+    function importBackup(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && typeof parsed === 'object' && Array.isArray(parsed.sessions)) {
+            store = {
+              locationMode: parsed.locationMode === 'HOME' ? 'HOME' : 'GYM',
+              progress: parsed.progress || {},
+              sessions: parsed.sessions
+            };
+            saveData();
+            showToast('Backup restaurado com sucesso!');
+            render();
+          } else {
+            showToast('Arquivo de backup inválido.');
+          }
+        } catch (_) {
+          showToast('Não foi possível ler o arquivo.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /* --- RENDERERS --- */
+    function renderToday() {
+      const w = workoutById(ui.selectedWorkoutId);
+      const recentDone = new Set(store.sessions.slice(0, 7).map(s => s.workoutId));
+      const mode = store.locationMode;
+
+      const dayPillsHtml = WEEKLY_PLAN.map(d => `
+        <button class="day-pill ${d.isLower ? 'lower-day' : ''} ${d.id === w.id ? 'selected' : ''} ${recentDone.has(d.id) ? 'done' : ''}"
+          onclick="selectDay('${d.id}')">
+          <span class="day-short">${d.dayShort}</span>
+          <span class="day-code">${d.shortCode}</span>
+          <span class="day-dot"></span>
+        </button>
+      `).join('');
+
+      const exercisesHtml = w.exercises.map(ex => {
+        const title = mode === 'GYM' ? ex.name : ex.home.name;
+        const peak = mode === 'GYM' ? ex.peakDetail : ex.home.peak;
+        const saved = store.progress[ex.id];
+        return `
+          <div class="card">
+            <div class="ex-header">
+              <div>
+                <h3>${ex.order}. ${escapeHtml(title)}</h3>
+                <div class="mono-meta" style="margin-top:3px;">${escapeHtml(ex.setsReps)} • ${escapeHtml(ex.cadence)}</div>
+                ${mode === 'HOME' ? `<div class="equip-pill">Em casa: ${escapeHtml(ex.home.equipment)}</div>` : ''}
+              </div>
+            </div>
+            <div class="peak-box">
+              <div class="peak-label"><span>⚡ PICO: ${escapeHtml(ex.peakTitle)}</span></div>
+              <div class="peak-text">${escapeHtml(peak)}</div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;">
+              <span class="muted" style="font-size:12.5px;">
+                ${saved && saved.weight > 0
+                  ? `Última: <strong>${fmtWeight(saved.weight)} kg</strong>${saved.readyToProgress ? ' <span style="color:var(--sage);font-weight:700;">(+2–5%)</span>' : ''}`
+                  : `Descanso: ${escapeHtml(ex.restRange)}`}
+              </span>
+              <button class="btn-tonal" style="padding:8px 12px;min-height:40px;" onclick="openVideoModal('${ex.id}', '${mode}')">
+                ▶ ${ex.videoId ? 'Ver Execução' : 'Ver Técnica'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="header-row">
+          <div>
+            <div class="eyebrow">PROTOCOLO BAIXO IMPACTO</div>
+            <h1>Vetor Fit</h1>
+          </div>
+          <div class="badge-sage">🛡️ Zero Impacto</div>
+        </div>
+
+        <div class="segmented">
+          <button class="${mode === 'GYM' ? 'active' : ''}" onclick="setGlobalMode('GYM')">🏋️ Na Academia</button>
+          <button class="${mode === 'HOME' ? 'active home-active' : ''}" onclick="setGlobalMode('HOME')">🏠 Em Casa</button>
+        </div>
+
+        <div class="day-strip">${dayPillsHtml}</div>
+
+        <div class="hero-card">
+          <div class="hero-meta">
+            <span class="hero-chip">${escapeHtml(w.code.toUpperCase())} • ${escapeHtml(w.dayFull.toUpperCase())}</span>
+            <span class="hero-chip">${mode === 'GYM' ? '🏋️ Academia' : '🏠 Em Casa'}</span>
+          </div>
+          <h2>${escapeHtml(w.title)}</h2>
+          <p>${escapeHtml(w.vector)}</p>
+          <button class="btn-white" onclick="startWorkout('${w.id}')">▶ Iniciar ${escapeHtml(w.code)}</button>
+        </div>
+
+        ${w.activation ? `
+          <div class="activation-card">
+            <div class="eyebrow" style="color:var(--sage);margin-bottom:4px;">PRÉ-TREINO & ATIVAÇÃO</div>
+            <p style="font-size:13.5px;color:var(--sage-ink);">${escapeHtml(w.activation)}</p>
+          </div>
+        ` : ''}
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h3>${mode === 'GYM' ? 'Exercícios da Ficha' : 'Versão Adaptada para Casa'} (${w.exercises.length})</h3>
+          <span class="muted" style="font-size:12.5px;">${escapeHtml(w.dayFull)}</span>
+        </div>
+
+        ${exercisesHtml}
+      `;
+    }
+
+    function renderActiveWorkout() {
+      const s = ui.activeSession;
+      const w = workoutById(s.workoutId);
+      const totalTarget = w.exercises.reduce((acc, e) => acc + e.sets, 0);
+      const totalDone = w.exercises.reduce((acc, e) => acc + (s.setsDone[e.id] || 0), 0);
+      const pct = Math.min(100, Math.round((totalDone / Math.max(1, totalTarget)) * 100));
+
+      const cardsHtml = w.exercises.map(ex => {
+        const mode = effectiveMode(ex.id);
+        const done = s.setsDone[ex.id] || 0;
+        const allDone = done >= ex.sets;
+        const saved = store.progress[ex.id] || { weight: 0, reps: ex.minReps, notes: '' };
+        const nextW = suggestedNextWeight(saved.weight);
+        const showProg = allDone && saved.reps >= ex.maxReps && nextW;
+        const pacerActive = ui.pacer.exerciseId === ex.id;
+
+        const setBtns = Array.from({ length: ex.sets }, (_, i) => {
+          const num = i + 1;
+          const isDone = num <= done;
+          return `<button class="set-btn ${isDone ? 'done' : ''}" onclick="toggleSet('${ex.id}', ${num})">${isDone ? '✓ ' : ''}S${num}</button>`;
+        }).join('');
+
+        return `
+          <div class="card ${allDone ? 'completed-card' : ''}">
+            <div class="ex-header">
+              <div style="flex:1;">
+                <h3>${ex.order}. ${escapeHtml(mode === 'GYM' ? ex.name : ex.home.name)}</h3>
+                <div class="mono-meta" style="margin-top:3px;">${escapeHtml(ex.setsReps)} • ${escapeHtml(ex.cadence)} • Descanso ${escapeHtml(ex.restRange)}</div>
+              </div>
+              <button class="mode-chip ${mode === 'HOME' ? 'home' : ''}" onclick="toggleExerciseMode('${ex.id}')">
+                ${mode === 'GYM' ? '🏋️ Academia ⇄' : '🏠 Em Casa ⇄'}
+              </button>
+            </div>
+
+            ${mode === 'HOME' ? `<div class="equip-pill">Equipamento: ${escapeHtml(ex.home.equipment)}</div>` : ''}
+            <p class="muted" style="margin-top:8px;">${escapeHtml(mode === 'GYM' ? ex.gymCue : ex.home.cue)}</p>
+
+            <div class="peak-box">
+              <div class="peak-label">
+                <span>⚡ PICO DE CONTRAÇÃO</span>
+                ${ex.ecc > 0 ? `<button class="btn-outline" style="min-height:30px;padding:4px 9px;font-size:11px;" onclick="togglePacer('${ex.id}')">${pacerActive ? '⏹ Parar Guia' : '⏱ Guiar Ritmo'}</button>` : ''}
+              </div>
+              <div class="peak-title">${escapeHtml(ex.peakTitle)}</div>
+              <div class="peak-text">${escapeHtml(mode === 'GYM' ? ex.peakDetail : ex.home.peak)}</div>
+              ${pacerActive ? `
+                <div class="pacer-box ${ui.pacer.phaseKey === 'peak' ? 'is-peak' : ''}">
+                  <div>
+                    <div style="font-size:11px;font-family:var(--font-mono);opacity:0.8;">REP #${ui.pacer.rep}</div>
+                    <strong>${escapeHtml(ui.pacer.phaseLabel)}</strong>
+                  </div>
+                  <div class="pacer-sec">${ui.pacer.secLeft}s</div>
+                </div>
+              ` : ''}
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+              <strong style="font-size:13px;">Séries concluídas (${done}/${ex.sets})</strong>
+              <button class="btn-outline" style="min-height:34px;padding:4px 10px;font-size:12px;" onclick="startRestTimer('${escapeHtml(ex.name)}', ${ex.restSec})">⏱ Descanso ${ex.restSec}s</button>
+            </div>
+            <div class="set-row">${setBtns}</div>
+
+            ${showProg ? `<div class="progress-banner">📈 Limite atingido! Sugestão próxima semana (+2–5%): ${fmtWeight(nextW)} kg</div>` : ''}
+            ${saved.notes ? `<p class="muted" style="font-size:12px;margin-top:6px;">Nota: ${escapeHtml(saved.notes)}</p>` : ''}
+
+            <div class="card-actions">
+              <button class="btn-outline" onclick="openLoadModal('${ex.id}')">
+                ✏️ ${saved.weight > 0 ? `${fmtWeight(saved.weight)} kg • ${saved.reps}r` : 'Anotar Carga'}
+              </button>
+              <button class="btn-tonal" onclick="openVideoModal('${ex.id}', '${mode}')">
+                ▶ ${ex.videoId ? 'Ver Execução' : 'Ver Técnica'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="header-row" style="margin-bottom:10px;">
+          <button class="btn-outline" style="min-height:40px;padding:6px 12px;" onclick="exitActiveWorkout()">← Voltar</button>
+          <div style="text-align:center;flex:1;">
+            <strong style="font-size:15px;">${escapeHtml(w.code)} • ${totalDone}/${totalTarget} séries</strong>
+            <div class="muted" style="font-size:12px;">${escapeHtml(w.subtitle)}</div>
+          </div>
+          <button class="btn-primary" style="min-height:40px;padding:8px 14px;" onclick="openFinishModal()">Finalizar</button>
+        </div>
+
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
+        <p class="muted" style="font-size:12px;margin-bottom:14px;">Dica Lipedema: controle 3s na descida, segure o pico de contração e respeite o descanso.</p>
+
+        ${w.activation ? `
+          <div class="activation-card clickable" onclick="toggleActivation()">
+            <div style="display:flex;gap:10px;align-items:flex-start;">
+              <span style="font-size:18px;">${s.activationDone ? '✅' : '⬜'}</span>
+              <div>
+                <strong style="font-size:13.5px;">${s.activationDone ? 'Ativação Pré-Treino Concluída' : 'Checklist de Ativação Pré-Treino'}</strong>
+                <p class="muted" style="font-size:12.5px;margin-top:2px;">${escapeHtml(w.activation)}</p>
+              </div>
+            </div>
+          </div>
+        ` : ''}
+
+        ${cardsHtml}
+
+        <button class="btn-primary" style="width:100%;margin-top:6px;padding:15px;" onclick="openFinishModal()">
+          ✓ Concluir ${escapeHtml(w.code)} e Registrar Pós-Treino
+        </button>
+      `;
+    }
+
+    function renderVideos() {
+      const filters = [
+        { id: 'all', label: 'Todos' },
+        { id: 'treino_a', label: 'Treino A' },
+        { id: 'treino_b', label: 'Treino B' },
+        { id: 'treino_c', label: 'Treino C' },
+        { id: 'treino_d', label: 'Treino D' },
+        { id: 'treino_e', label: 'Treino E' }
+      ];
+
+      const q = ui.search.trim().toLowerCase();
+      const list = ALL_EXERCISES.filter(ex => {
+        if (ui.videoFilter !== 'all' && ex.workoutId !== ui.videoFilter) return false;
+        if (ui.onlyWithVideo && !ex.videoId) return false;
+        if (!q) return true;
+        return ex.name.toLowerCase().includes(q) ||
+          ex.home.name.toLowerCase().includes(q) ||
+          ex.peakTitle.toLowerCase().includes(q);
+      });
+
+      return `
+        <div class="eyebrow">VÍDEOS & TÉCNICA SEM SAIR DO APP</div>
+        <h1 style="margin:4px 0 6px;">Guia de Execução</h1>
+        <p class="muted" style="margin-bottom:14px;">Assista aos 14 vídeos da sua ficha aqui mesmo, confira o ponto exato do pico de contração e compare com a adaptação para casa.</p>
+
+        <input class="search-input" id="videoSearchInput" placeholder="Buscar exercício ou pico de contração..." value="${escapeHtml(ui.search)}" />
+
+        <div class="chips-row">
+          ${filters.map(f => `<button class="chip ${ui.videoFilter === f.id ? 'active' : ''}" onclick="ui.videoFilter='${f.id}';render();">${f.label}</button>`).join('')}
+          <button class="chip ${ui.onlyWithVideo ? 'active' : ''}" onclick="ui.onlyWithVideo=!ui.onlyWithVideo;render();">🎬 Só com vídeo (14)</button>
+        </div>
+
+        ${list.map(ex => {
+          const w = workoutById(ex.workoutId);
+          return `
+            <div class="card" style="cursor:pointer;" onclick="openVideoModal('${ex.id}', '${store.locationMode}')">
+              <div style="display:flex;align-items:center;gap:14px;">
+                <div style="width:46px;height:46px;border-radius:50%;background:${ex.videoId ? 'var(--wine)' : 'var(--surface-low)'};color:${ex.videoId ? '#fff' : 'var(--ink-muted)'};display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">
+                  ${ex.videoId ? '▶' : '🏋️'}
+                </div>
+                <div style="flex:1;">
+                  <div class="mono-meta">${escapeHtml(w.code.toUpperCase())} • ${escapeHtml(ex.cadence)} ${ex.videoId ? '• VÍDEO' : ''}</div>
+                  <h3 style="margin:2px 0 4px;">${escapeHtml(ex.name)}</h3>
+                  <div style="font-size:12.5px;color:var(--peak-ink);">⚡ ${escapeHtml(ex.peakTitle)}</div>
+                  <div style="font-size:12px;color:var(--sage);font-weight:600;margin-top:2px;">🏠 Casa: ${escapeHtml(ex.home.name)}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
+
+    function renderProgress() {
+      const gymCount = store.sessions.filter(s => s.locationMode === 'GYM').length;
+      const homeCount = store.sessions.filter(s => s.locationMode === 'HOME').length;
+      const ready = Object.entries(store.progress)
+        .filter(([_, p]) => p.readyToProgress && p.weight > 0)
+        .map(([id, p]) => ({ ex: exerciseById(id), p }))
+        .filter(item => item.ex);
+
+      return `
+        <div class="eyebrow">EVOLUÇÃO & DIRETRIZES</div>
+        <h1 style="margin:4px 0 14px;">Progresso e Protocolo</h1>
+
+        <div class="kpi-grid">
+          <div class="kpi-tile"><div class="kpi-val">${store.sessions.length}</div><div class="kpi-lbl">Treinos</div></div>
+          <div class="kpi-tile"><div class="kpi-val">${gymCount}</div><div class="kpi-lbl">Academia</div></div>
+          <div class="kpi-tile"><div class="kpi-val">${homeCount}</div><div class="kpi-lbl">Em Casa</div></div>
+        </div>
+
+        ${ready.length ? `
+          <div class="activation-card">
+            <strong style="display:block;margin-bottom:8px;color:var(--sage-ink);">📈 Prontas para Progredir Carga (+2% a 5%)</strong>
+            ${ready.map(({ ex, p }) => `
+              <div style="display:flex;justify-content:space-between;font-size:13.5px;padding:4px 0;">
+                <span>${escapeHtml(ex.name)}</span>
+                <strong style="color:var(--sage);">${fmtWeight(p.weight)} → ${fmtWeight(suggestedNextWeight(p.weight))} kg</strong>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        <div class="card">
+          <h3 style="margin-bottom:8px;">🛡️ Diretrizes de Proteção ao Lipedema</h3>
+          <p class="muted" style="margin-bottom:8px;">${GUIDELINES.lipedema}</p>
+          <p style="font-size:13px;font-weight:700;color:var(--wine);margin-bottom:14px;">${GUIDELINES.rest}</p>
+          <h3 style="margin-bottom:6px;">📈 Sobrecarga Progressiva Controlada</h3>
+          <p class="muted" style="margin-bottom:14px;">${GUIDELINES.progression}</p>
+          <h3 style="margin-bottom:6px;">🌿 Pós-Treino e Retorno Linfático</h3>
+          <p class="muted">${GUIDELINES.postWorkout}</p>
+        </div>
+
+        <h3 style="margin:14px 0 10px;">Histórico de Treinos</h3>
+        ${store.sessions.length === 0 ? `
+          <div class="card" style="text-align:center;background:var(--surface-low);">
+            <p style="font-weight:700;margin-bottom:4px;">Nenhum treino finalizado ainda</p>
+            <p class="muted">Conclua seu primeiro treino na aba Ficha para registrar cargas e retorno linfático.</p>
+          </div>
+        ` : store.sessions.map(s => `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+              <div>
+                <div class="mono-meta">${escapeHtml(s.dateKey)} • ${s.locationMode === 'HOME' ? '🏠 Em Casa' : '🏋️ Academia'}</div>
+                <h3 style="margin:3px 0;">${escapeHtml(s.workoutTitle)}</h3>
+                <p class="muted" style="font-size:12.5px;">${s.setsCompleted} séries • ${s.durationMin} min</p>
+                ${(s.heavyLegs || s.cooldownDone) ? `<p style="font-size:12px;color:var(--sage);font-weight:600;margin-top:4px;">${[s.heavyLegs ? 'Pernas pesadas registradas' : '', s.cooldownDone ? 'Retorno linfático feito' : ''].filter(Boolean).join(' • ')}</p>` : ''}
+                ${s.notes ? `<p class="muted" style="font-size:12.5px;margin-top:4px;">${escapeHtml(s.notes)}</p>` : ''}
+              </div>
+              <button class="btn-outline" style="min-height:36px;padding:4px 10px;" onclick="deleteSession('${s.id}')">🗑️</button>
+            </div>
+          </div>
+        `).join('')}
+
+        <div class="card">
+          <h3 style="margin-bottom:6px;">💾 Backup Local Gratuito</h3>
+          <p class="muted" style="margin-bottom:12px;">Seus dados ficam salvos gratuitamente no seu navegador. Exporte ou restaure um backup quando quiser.</p>
+          <div class="card-actions">
+            <button class="btn-outline" onclick="exportBackup()">Exportar Backup</button>
+            <label class="btn-tonal" style="display:flex;align-items:center;justify-content:center;cursor:pointer;">
+              Importar Backup
+              <input type="file" accept="application/json" style="display:none;" onchange="importBackup(this)" />
+            </label>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const app = document.getElementById('app');
+      const nav = document.getElementById('bottomNav');
+
+      if (ui.activeSession) {
+        nav.classList.add('hidden');
+        app.innerHTML = renderActiveWorkout();
+      } else {
+        nav.classList.remove('hidden');
+        nav.querySelectorAll('button').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === ui.tab);
+        });
+        if (ui.tab === 'today') app.innerHTML = renderToday();
+        else if (ui.tab === 'videos') {
+          app.innerHTML = renderVideos();
+          const input = document.getElementById('videoSearchInput');
+          if (input) {
+            input.oninput = (e) => {
+              ui.search = e.target.value;
+              const pos = input.selectionStart;
+              render();
+              const again = document.getElementById('videoSearchInput');
+              if (again) { again.focus(); again.setSelectionRange(pos, pos); }
+            };
+          }
+        } else app.innerHTML = renderProgress();
+      }
+      renderRestBar();
+    }
+
+    document.querySelectorAll('#bottomNav button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ui.tab = btn.dataset.tab;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>

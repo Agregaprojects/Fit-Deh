@@ -1,0 +1,200 @@
+{
+  "entities": {
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "User workout preferences and summary stats scoped to an authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the owner."
+        },
+        "defaultLocation": {
+          "type": "string",
+          "enum": ["GYM", "HOME"],
+          "description": "Preferred default workout environment."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Optional display name for greetings."
+        },
+        "completedSessionsCount": {
+          "type": "integer",
+          "description": "Total completed sessions logged by the user."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on each update."
+        }
+      },
+      "required": ["userId", "defaultLocation", "completedSessionsCount", "createdAt", "updatedAt"]
+    },
+    "ExerciseProgress": {
+      "title": "ExerciseProgress",
+      "description": "Per-exercise load tracking, completed sets, home/gym mode, and progressive overload state.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the owner."
+        },
+        "exerciseId": {
+          "type": "string",
+          "description": "Protocol exercise identifier matching document ID."
+        },
+        "workoutId": {
+          "type": "string",
+          "description": "Protocol workout identifier (e.g. treino_a)."
+        },
+        "locationMode": {
+          "type": "string",
+          "enum": ["GYM", "HOME"],
+          "description": "Whether this exercise is currently performed at gym or home."
+        },
+        "lastWeightKg": {
+          "type": "number",
+          "description": "Last working load in kilograms."
+        },
+        "lastReps": {
+          "type": "integer",
+          "description": "Last repetitions achieved cleanly with peak contraction."
+        },
+        "completedSets": {
+          "type": "integer",
+          "description": "Sets completed in the current session."
+        },
+        "readyToProgress": {
+          "type": "boolean",
+          "description": "Whether the user hit upper rep target cleanly for +2-5% load progression."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional personal form or equipment note."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on each update."
+        }
+      },
+      "required": [
+        "userId",
+        "exerciseId",
+        "workoutId",
+        "locationMode",
+        "lastWeightKg",
+        "lastReps",
+        "completedSets",
+        "readyToProgress",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkoutSession": {
+      "title": "WorkoutSession",
+      "description": "Completed workout session record including gym/home mode and lipedema post-workout check-in.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the owner."
+        },
+        "workoutId": {
+          "type": "string",
+          "description": "Protocol workout identifier."
+        },
+        "workoutTitle": {
+          "type": "string",
+          "description": "Human-readable title of the completed workout."
+        },
+        "locationMode": {
+          "type": "string",
+          "enum": ["GYM", "HOME"],
+          "description": "Workout environment."
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "ISO date key YYYY-MM-DD."
+        },
+        "durationMinutes": {
+          "type": "integer",
+          "description": "Total duration in minutes."
+        },
+        "setsCompleted": {
+          "type": "integer",
+          "description": "Total completed sets in the session."
+        },
+        "totalVolumeKg": {
+          "type": "number",
+          "description": "Estimated session volume in kg."
+        },
+        "heavyLegsFelt": {
+          "type": "boolean",
+          "description": "Whether leg heaviness was felt post-workout for lipedema monitoring."
+        },
+        "activationDone": {
+          "type": "boolean",
+          "description": "Whether pre-workout activation was completed."
+        },
+        "lymphaticCooldownDone": {
+          "type": "boolean",
+          "description": "Whether post-workout lymphatic return cooldown was completed."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional session notes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on each update."
+        }
+      },
+      "required": [
+        "userId",
+        "workoutId",
+        "workoutTitle",
+        "locationMode",
+        "dateKey",
+        "durationMinutes",
+        "setsCompleted",
+        "totalVolumeKg",
+        "heavyLegsFelt",
+        "activationDone",
+        "lymphaticCooldownDone",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "Owner-scoped user preferences and session summary."
+    },
+    "/users/{userId}/exerciseProgress/{exerciseId}": {
+      "schema": { "$ref": "#/entities/ExerciseProgress" },
+      "description": "Owner-scoped per-exercise working weights, sets, home/gym mode, and progression flags."
+    },
+    "/users/{userId}/workoutSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/WorkoutSession" },
+      "description": "Owner-scoped history of completed workouts and lipedema recovery check-ins."
+    }
+  }
+}

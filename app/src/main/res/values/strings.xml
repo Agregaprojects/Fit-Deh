@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Vetor Fit</string>
+    <string name="nav_today">Ficha</string>
+    <string name="nav_videos">Execução</string>
+    <string name="nav_progress">Progresso</string>
+    <string name="mode_gym">Academia</string>
+    <string name="mode_home">Em Casa</string>
+    <string name="cta_start_workout">Iniciar Treino</string>
+    <string name="cta_resume_workout">Continuar Treino</string>
+    <string name="cta_watch_execution">Ver Execução</string>
+    <string name="cta_sign_in_google">Entrar com Google</string>
+    <string name="cta_sign_out">Sair da conta</string>
+</resources>

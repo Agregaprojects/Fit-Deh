@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Sculpted Vector-V + Peak Contraction Pulse Emblem inside 66dp safe zone (21..87) -->
+    <path
+        android:fillColor="#FDF7F5"
+        android:pathData="M29,34 L40,34 L54,66 L68,34 L79,34 L59,78 L49,78 Z" />
+    <!-- Subtle warm gold peak contraction apex diamond -->
+    <path
+        android:fillColor="#F2C89B"
+        android:pathData="M54,28 L61,35 L54,42 L47,35 Z" />
+</vector>

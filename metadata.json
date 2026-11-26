@@ -1,0 +1,6 @@
+{
+  "name": "Vetor Fit",
+  "description": "Acompanhamento de treinos de hipertrofia de baixo impacto com foco em glúteos, picos de contração, adaptações para casa e vídeos de execução no app.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
